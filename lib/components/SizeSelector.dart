@@ -135,7 +135,7 @@ Future<bool> _showPermissionDialog(BuildContext context) async {
         title: Text('Storage Permission Required',
             style: TextStyle(color: Colors.white)),
         content: Text(
-            'This app needs storage permission to download images. Please allow it in the app settings.',
+            'This app needs storage permission to save images. Please allow it in the app settings.',
             style: TextStyle(color: Colors.white)),
         actions: <Widget>[
           TextButton(
@@ -184,7 +184,6 @@ class _SizeSelectorState extends State<SizeSelector> {
     TextEditingController sizeController = TextEditingController();
     final stateProvider = Provider.of<StateProvider>(context);
     return Scaffold(
-    
       backgroundColor: AppColors.backgroud,
       body: SafeArea(
         child: FutureBuilder(
@@ -232,84 +231,87 @@ class _SizeSelectorState extends State<SizeSelector> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () async {
-                          if(sizeController.text!=""){
-                          if(int.parse(sizeController.text)>=snapshot.data!){
-    if (!stateProvider.conversionState) {
-                            if (sizeController.text.isNotEmpty &&
-                                int.parse(sizeController.text) != 0) {
-                              stateProvider.conversionState = true;
+                          if (sizeController.text != "") {
+                            if (int.parse(sizeController.text) >=
+                                snapshot.data!) {
+                              if (!stateProvider.conversionState) {
+                                if (sizeController.text.isNotEmpty &&
+                                    int.parse(sizeController.text) != 0) {
+                                  stateProvider.conversionState = true;
 
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  backgroundColor: AppColors.buttonBackground,
-                                  content: Row(
-                                    children: [
-                                      CircularProgressIndicator(
-                                          color: AppColors.primaryColor),
-                                      Text("Resizing image..."),
-                                    ],
-                                  ),
-                                  duration: Duration(days: 1),
-                                ),
-                              );
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      backgroundColor:
+                                          AppColors.buttonBackground,
+                                      content: Row(
+                                        children: [
+                                          Text("Resizing image..."),
+                                        ],
+                                      ),
+                                      duration: Duration(days: 1),
+                                    ),
+                                  );
 
-                              await Future.delayed(Duration(milliseconds: 100));
+                                  await Future.delayed(
+                                      Duration(milliseconds: 100));
 
-                              final status =
-                                  await _requestStoragePermission(context);
-                              print("$status");
+                                  final status =
+                                      await _requestStoragePermission(context);
+                                  print("$status");
 
-                              if (status == true) {
-                                await findOptimalQualityAndSave(widget.imagge,
-                                    int.parse(sizeController.text));
+                                  if (status == true) {
+                                    await findOptimalQualityAndSave(
+                                        widget.imagge,
+                                        int.parse(sizeController.text));
 
-                                ScaffoldMessenger.of(context)
-                                    .hideCurrentSnackBar();
+                                    ScaffoldMessenger.of(context)
+                                        .hideCurrentSnackBar();
 
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    backgroundColor: AppColors.buttonBackground,
-                                    content: Text(
-                                        style: TextStyle(
-                                            color: AppColors.defaultText),
-                                        "Image resized and saved to your photos app"),
-                                    duration: Duration(seconds: 6),
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context)
-                                    .hideCurrentSnackBar();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        backgroundColor:
+                                            AppColors.buttonBackground,
+                                        content: Text(
+                                            style: TextStyle(
+                                                color: AppColors.defaultText),
+                                            "Image resized and saved to your photos app"),
+                                        duration: Duration(seconds: 6),
+                                      ),
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(context)
+                                        .hideCurrentSnackBar();
+                                  }
+
+                                  stateProvider.conversionState = false;
+                                }
                               }
-
-                              stateProvider.conversionState = false;
-                            }
-    }}else{
-                                    showDialog(
-                                context: context,
-                                builder: (_) => AlertDialog(
-                                      backgroundColor: AppColors.backgroud,
-                                      title: Text('Error',
-                                          style: TextStyle(
-                                              color: AppColors.defaultText)),
-                                      content: Text(
-                                          'Size cannot be less than ${snapshot.data} KB',
-                                          style: TextStyle(
-                                              color: AppColors.defaultText)),
-                                      actions: <Widget>[
-                                        TextButton(
-                                          child: Text('Ok',
-                                              style: TextStyle(
-                                                  color:
-                                                      AppColors.defaultText)),
-                                          onPressed: () {
-                                            Navigator.of(context).pop(false);
-                                          },
-                                        ),
-                                      ],
-                                    ));
+                            } else {
+                              showDialog(
+                                  context: context,
+                                  builder: (_) => AlertDialog(
+                                        backgroundColor: AppColors.backgroud,
+                                        title: Text('Error',
+                                            style: TextStyle(
+                                                color: AppColors.defaultText)),
+                                        content: Text(
+                                            'Size cannot be less than ${snapshot.data} KB',
+                                            style: TextStyle(
+                                                color: AppColors.defaultText)),
+                                        actions: <Widget>[
+                                          TextButton(
+                                            child: Text('Ok',
+                                                style: TextStyle(
+                                                    color:
+                                                        AppColors.defaultText)),
+                                            onPressed: () {
+                                              Navigator.of(context).pop(false);
+                                            },
+                                          ),
+                                        ],
+                                      ));
                             }
                           }
-                      
                         },
                         child: Text(
                           "Convert",

@@ -7,15 +7,13 @@ import 'package:quickresize/styles/styles.dart';
 
 class AspectRatioSelector extends StatefulWidget {
   const AspectRatioSelector({super.key});
+
   @override
   State<AspectRatioSelector> createState() => _AspectRatioSelectorState();
 }
 
 class _AspectRatioSelectorState extends State<AspectRatioSelector> {
-  String selectedOption = 'Custom';
-
   TextEditingController heightController = TextEditingController();
-
   TextEditingController widthController = TextEditingController();
 
   @override
@@ -32,6 +30,7 @@ class _AspectRatioSelectorState extends State<AspectRatioSelector> {
     super.dispose();
   }
 
+  @override
   Widget build(BuildContext context) {
     final stateProvider = Provider.of<StateProvider>(context);
 
@@ -41,108 +40,77 @@ class _AspectRatioSelectorState extends State<AspectRatioSelector> {
         color: AppColors.backgroud,
         child: Padding(
           padding: EdgeInsets.only(
-              left: MediaQuery.sizeOf(context).width * 0.08,
-              right: MediaQuery.sizeOf(context).width * 0.1),
+            left: MediaQuery.sizeOf(context).width * 0.08,
+            right: MediaQuery.sizeOf(context).width * 0.1,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.02,
               ),
-              SizedBox(
-                height: MediaQuery.sizeOf(context).height * 0.01,
-              ),
+
+              /// HEIGHT INPUT
               TextField(
                 decoration: textfieldStyle(hintText: "Height"),
                 style: TextStyle(color: AppColors.defaultText),
                 keyboardType: TextInputType.number,
                 controller: heightController,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 onChanged: (value) {
-                  if (value != "") {
+                  if (value.isNotEmpty) {
                     stateProvider.img.targetHeight = int.parse(value);
-                    print("Input Value: $value");
                   } else {
                     stateProvider.img.targetHeight = 0;
                   }
                 },
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.digitsOnly
-                ],
               ),
+
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.02,
               ),
+
+              /// WIDTH INPUT
               TextField(
                 decoration: textfieldStyle(hintText: "Width"),
                 style: TextStyle(color: AppColors.defaultText),
                 keyboardType: TextInputType.number,
                 controller: widthController,
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.digitsOnly
-                ],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 onChanged: (value) {
-                  if (value != "") {
+                  if (value.isNotEmpty) {
                     stateProvider.img.targetWidth = int.parse(value);
                   } else {
                     stateProvider.img.targetWidth = 0;
                   }
                 },
               ),
+
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.03,
               ),
-              SegmentedButton<String>(
-                style: ButtonStyle(
-                  backgroundColor: MaterialStateProperty.resolveWith<Color?>(
-                    (Set<MaterialState> states) {
-                      if (states.contains(MaterialState.selected)) {
-                        return AppColors.backgroud;
-                      }
-                      return AppColors.buttonBackground;
-                    },
+
+              /// SINGLE BUTTON (REPLACES SEGMENTED BUTTON)
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.buttonBackground,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  foregroundColor: MaterialStateProperty.resolveWith<Color?>(
-                    (Set<MaterialState> states) {
-                      if (states.contains(MaterialState.selected)) {
-                        return AppColors.primaryColor;
-                      }
-                      return Colors.white;
-                    },
-                  ),
-                  iconColor: MaterialStateProperty.resolveWith<Color?>(
-                    (Set<MaterialState> states) {
-                      return states.contains(MaterialState.selected)
-                          ? AppColors.primaryColor
-                          : Colors.grey;
-                    },
-                  ),
+                  onPressed: () {
+                    final originalHeight = stateProvider.img.originalHeight;
+                    final originalWidth = stateProvider.img.originalWidth;
+
+                    heightController.text = '$originalHeight';
+                    widthController.text = '$originalWidth';
+
+                    stateProvider.img.targetHeight = originalHeight;
+                    stateProvider.img.targetWidth = originalWidth;
+                  },
+                  child: const Text("Use Original Size"),
                 ),
-                segments: <ButtonSegment<String>>[
-                  ButtonSegment<String>(
-                    value: 'Original',
-                    label: Text('Original'),
-                  ),
-                  ButtonSegment<String>(
-                    value: 'Custom',
-                    label: Text('Custom'),
-                  ),
-                ],
-                selected: {selectedOption},
-                onSelectionChanged: (Set<String> newSelection) {
-                  setState(() {
-                    if (newSelection.last == 'Original') {
-                      heightController.text =
-                          '${stateProvider.img.originalHeight}';
-                      widthController.text =
-                          '${stateProvider.img.originalWidth}';
-                      stateProvider.img.targetHeight =
-                          stateProvider.img.originalHeight;
-                      stateProvider.img.targetWidth =
-                          stateProvider.img.originalWidth;
-                    }
-                    selectedOption = newSelection.last;
-                  });
-                },
               ),
             ],
           ),

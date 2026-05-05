@@ -34,7 +34,7 @@ class _HWTopViewState extends State<HWTopView> {
                 top: MediaQuery.sizeOf(context).height * 0.01),
             child: Text(
               stateProvider.uiState == "HW"
-                  ? "Select Height and Width:"
+                  ? "Select Height and Width in Pixels:"
                   : "Select Size in (KB)",
               style: textDesigns.basicPanelText,
             )),

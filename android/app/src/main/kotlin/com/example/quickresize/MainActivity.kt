@@ -1,4 +1,4 @@
-package com.example.quickresize
+package com.hyxal.quickreesize
 
 import io.flutter.embedding.android.FlutterActivity
 

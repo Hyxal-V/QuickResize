@@ -19,7 +19,7 @@
 
 ## 🤝 Contributing
 
-We welcome contributions! Check out our:
+We welcome contributions!
 
 ## 📜 License
 
