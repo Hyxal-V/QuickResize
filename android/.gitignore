@@ -11,3 +11,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+android/upload-keystore.jks
+android/key.properties
+android/upload_certificate.pem

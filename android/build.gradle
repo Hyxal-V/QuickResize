@@ -9,10 +9,17 @@ rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
-subprojects {
-    project.evaluationDependsOn(":app")
+subprojects { subproject ->
+    subproject.afterEvaluate {
+        if (subproject.hasProperty("android")) {
+            subproject.android {
+                if (compileSdkVersion != null) {
+                    compileSdk = 36
+                }
+            }
+        }
+    }
 }
-
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
