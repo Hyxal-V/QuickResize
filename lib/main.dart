@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quickresize/home.dart';
-import 'package:quickresize/styles/colors.dart';
-
 import 'package:quickresize/provider/model.dart';
+import 'package:quickresize/styles/theme.dart';
 
 void main() {
   runApp(
@@ -23,7 +22,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: const SafeArea(child: Home()),
+      theme: AppTheme.lightTheme,
+      home: const Home(),
     );
   }
 }
