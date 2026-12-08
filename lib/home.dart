@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:gal/gal.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
@@ -12,6 +13,57 @@ import 'package:provider/provider.dart';
 import 'package:quickresize/components/dottedBackground.dart';
 import 'package:quickresize/provider/model.dart';
 import 'package:quickresize/styles/colors.dart';
+
+Future<({Uint8List compressed, int outputSizeKB})> _processImageInIsolate(
+  ({String path, int width, int height, int maxSizeKB}) params,
+) async {
+  final bytes = await File(params.path).readAsBytes();
+  final decoded = img.decodeImage(bytes);
+  if (decoded == null) {
+    throw Exception('Could not decode image');
+  }
+
+  final resized = img.copyResize(
+    decoded,
+    width: params.width,
+    height: params.height,
+  );
+
+  Uint8List compressed = img.encodeJpg(resized, quality: 100);
+  if ((compressed.length / 1024).round() <= params.maxSizeKB) {
+    return (
+      compressed: compressed,
+      outputSizeKB: (compressed.length / 1024).round(),
+    );
+  }
+
+  int low = 10;
+  int high = 99;
+  Uint8List bestCompressed = img.encodeJpg(resized, quality: low);
+  int bestSizeKB = (bestCompressed.length / 1024).round();
+
+  if (bestSizeKB > params.maxSizeKB) {
+    return (compressed: bestCompressed, outputSizeKB: bestSizeKB);
+  }
+
+  while (low <= high) {
+    final mid = (low + high) ~/ 2;
+    final candidate = img.encodeJpg(resized, quality: mid);
+    final candidateKB = (candidate.length / 1024).round();
+    if (candidateKB <= params.maxSizeKB) {
+      bestCompressed = candidate;
+      bestSizeKB = candidateKB;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  return (
+    compressed: bestCompressed,
+    outputSizeKB: bestSizeKB,
+  );
+}
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -294,32 +346,20 @@ class _HomeState extends State<Home> {
     setState(() => _isProcessing = true);
     try {
       final state = Provider.of<StateProvider>(context, listen: false);
-      final bytes = await File(state.img.path).readAsBytes();
-      final decoded = img.decodeImage(bytes);
-      if (decoded == null) {
-   
-        _showCustomSnackBar(
-          title: 'Resize Failed',
-          subtitle: 'Could not decode image.',
-          isError: true,
-        );
-             throw Exception('Could not decode image');
-      }
+      final imagePath = state.img.path;
 
-      final resized = img.copyResize(decoded, width: width, height: height);
+      final result = await compute(_processImageInIsolate, (
+        path: imagePath,
+        width: width,
+        height: height,
+        maxSizeKB: maxSizeKB,
+      ));
+
       state.img.targetWidth = width;
       state.img.targetHeight = height;
-      state.img.resizedImg = resized;
       state.img.sizeInKB = maxSizeKB;
 
-      int quality = 100;
-      Uint8List compressed = img.encodeJpg(resized, quality: quality);
-      while ((compressed.length / 1024).round() > maxSizeKB && quality > 10) {
-        quality -= 5;
-        compressed = img.encodeJpg(resized, quality: quality);
-      }
-
-      final outputSizeKB = (compressed.length / 1024).round();
+      final outputSizeKB = result.outputSizeKB;
       if (outputSizeKB > maxSizeKB) {
         if (mounted) {
           _showCustomSnackBar(
@@ -333,7 +373,7 @@ class _HomeState extends State<Home> {
 
       final tempDir = await getTemporaryDirectory();
       final outPath = '${tempDir.path}/quickresize_output.jpg';
-      await File(outPath).writeAsBytes(compressed);
+      await File(outPath).writeAsBytes(result.compressed);
       await Gal.putImage(outPath);
 
       if (mounted) {
@@ -344,7 +384,8 @@ class _HomeState extends State<Home> {
           onAction: () => Gal.putImage(outPath),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('Resize error: $e\n$st');
       if (mounted) {
         _showCustomSnackBar(
           title: 'Resize Failed',
